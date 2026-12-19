@@ -19,7 +19,7 @@
     "seed": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/index.ts",
     "ci": "payload migrate && pnpm build",
     "seed:auto": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/index.ts --if-empty",
-    "vercel-build": "payload migrate && pnpm seed:auto && pnpm build"
+    "vercel-build": "node scripts/check-db.mjs && payload migrate && pnpm seed:auto && pnpm build"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.97.0",

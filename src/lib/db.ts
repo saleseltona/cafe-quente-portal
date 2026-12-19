@@ -5,8 +5,17 @@ type PoolConfig = { connectionString: string; ssl?: { rejectUnauthorized: boolea
  * Aceita DATABASE_URL (manual) ou POSTGRES_URL (criada pela integração Supabase da Vercel).
  * Remove parâmetros que o driver `pg` interpreta mal (sslmode, supa) e liga SSL fora do localhost.
  */
+/** DATABASE_URL, POSTGRES_URL ou qualquer <PREFIXO>_POSTGRES_URL criada pela integração da Vercel. */
+export const databaseUrl = (): string => {
+  const env = process.env
+  if (env.DATABASE_URL) return env.DATABASE_URL
+  if (env.POSTGRES_URL) return env.POSTGRES_URL
+  const key = Object.keys(env).find((k) => k.endsWith('_POSTGRES_URL') && env[k])
+  return key ? (env[key] as string) : ''
+}
+
 export const dbPool = (): PoolConfig => {
-  const raw = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
+  const raw = databaseUrl()
   if (!raw) return { connectionString: '' }
   try {
     const url = new URL(raw)
