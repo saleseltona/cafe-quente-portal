@@ -15,6 +15,14 @@ const run = async () => {
   const payload = await getPayload({ config })
   const log = (m: string) => payload.logger.info(`[seed] ${m}`)
 
+  if (process.argv.includes('--if-empty')) {
+    const { totalDocs } = await payload.count({ collection: 'posts', overrideAccess: true })
+    if (totalDocs > 0) {
+      log(`banco já tem ${totalDocs} notícias, demonstração mantida`)
+      process.exit(0)
+    }
+  }
+
   for (const c of ['approvals', 'social-posts', 'collected-items', 'posts', 'sources', 'automation-logs', 'tags', 'authors', 'categories', 'municipalities'] as const) {
     await payload.delete({ collection: c, where: { id: { exists: true } }, overrideAccess: true, context: ctx })
   }

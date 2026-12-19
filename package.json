@@ -1,7 +1,7 @@
 {
   "name": "cafe-quente",
   "version": "1.0.0",
-  "description": "A blank template to get started with Payload 3.0",
+  "description": "Portal Café Quente: Next.js + Payload CMS",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -17,7 +17,9 @@
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/index.ts",
-    "ci": "payload migrate && pnpm build"
+    "ci": "payload migrate && pnpm build",
+    "seed:auto": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/index.ts --if-empty",
+    "vercel-build": "payload migrate && pnpm seed:auto && pnpm build"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.97.0",
@@ -68,5 +70,6 @@
       "esbuild",
       "unrs-resolver"
     ]
-  }
+  },
+  "packageManager": "pnpm@10.28.0"
 }

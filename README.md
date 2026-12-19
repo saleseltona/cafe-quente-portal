@@ -65,10 +65,12 @@ Metadados por matéria, Open Graph e cartão do X, dados estruturados `NewsArtic
 
 ## Deploy (Vercel + Supabase)
 
-1. Supabase: crie o projeto, pegue a connection string do **Transaction pooler** e rode `create extension if not exists unaccent;`.
-2. Vercel: importe o repositório e defina `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, `CRON_SECRET`.
-3. Imagens: crie um **Blob store** na Vercel (variável `BLOB_READ_WRITE_TOKEN`) ou use o Supabase Storage pela API S3 (`S3_*`).
-4. Em produção o schema não é alterado automaticamente. Gere migrações com `pnpm payload migrate:create` e aplique com `pnpm payload migrate`.
+1. Vercel: **Add New → Project**, importe este repositório (framework Next.js é detectado sozinho).
+2. Antes do primeiro deploy, em **Environment Variables**, defina `PAYLOAD_SECRET` e `CRON_SECRET` (textos aleatórios longos) e `NEXT_PUBLIC_SITE_URL` (ex.: `https://cafe-quente-portal.vercel.app`).
+3. Banco: na aba **Storage** do projeto, conecte o **Supabase** (cria o banco e a variável `POSTGRES_URL`). Também funciona com `DATABASE_URL` manual (connection string do Transaction pooler).
+4. Faça **Redeploy**. O script `vercel-build` roda `payload migrate` (cria as tabelas e a extensão `unaccent`), carrega a demonstração se o banco estiver vazio (`seed:auto`) e compila o site.
+5. Imagens: crie um **Blob store** na Vercel (variável `BLOB_READ_WRITE_TOKEN`) ou use o Supabase Storage pela API S3 (`S3_*`).
+6. Mudanças no schema: gere migrações com `pnpm payload migrate:create`; o próximo deploy aplica.
 
 ## Automação (Fase 4)
 
