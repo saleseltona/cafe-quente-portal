@@ -1,67 +1,93 @@
-# Payload Blank Template
+# Café Quente · portal de notícias
 
-This template comes configured with the bare minimum to get started on anything you need.
+Portal jornalístico do Café Quente (São Luís, MA): site público, painel da redação e base para a automação editorial.
 
-## Quick start
+- **Next.js 16 + TypeScript** no site público
+- **Payload CMS 3** no painel (`/admin`) e na API (`/api`), dentro do mesmo app
+- **PostgreSQL** (Supabase em produção) com busca em português sem acentos
+- **Python** para a coleta de fontes (`services/collector`), agendada no GitHub Actions
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+## Rodar localmente
 
-## Quick Start - local setup
+```bash
+cp .env.example .env          # preencha DATABASE_URL e PAYLOAD_SECRET
+pnpm install
+pnpm seed                     # opcional: conteúdo de demonstração e usuários de teste
+pnpm dev                      # http://localhost:3000 e http://localhost:3000/admin
+```
 
-To spin up this template locally, follow these steps:
+O banco precisa da extensão `unaccent` para a busca: `create extension if not exists unaccent;`
+Sem ela, a busca continua funcionando, só que sem ignorar acentos.
 
-### Clone
+## Usuários de demonstração
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+Criados pelo `pnpm seed`. A senha é a de `SEED_DEMO_PASSWORD` (padrão `CafeDemo#2026`). **Troque antes de usar com o cliente.**
 
-### Development
+| E-mail | Perfil |
+| --- | --- |
+| admin@cafequente.demo | Administrador |
+| editor@cafequente.demo | Editor-chefe |
+| jornalista@cafequente.demo | Jornalista |
+| social@cafequente.demo | Social media |
+| colaborador@cafequente.demo | Colaborador |
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+## Perfis e fluxo editorial
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+| Ação | Admin | Editor-chefe | Jornalista | Social media | Colaborador |
+| --- | --- | --- | --- | --- | --- |
+| Criar e salvar rascunho | sim | sim | sim | não | sim |
+| Editar matéria de outra pessoa | sim | sim | não | não | não |
+| Publicar ou agendar | sim | sim | só se o admin liberar e a matéria não for sensível nem da IA | não | não |
+| Excluir matéria | sim | sim | não | não | não |
+| Fila da automação | sim | sim | leitura | não | não |
+| Posts para redes | sim | sim | leitura | sim | não |
+| Anúncios, usuários, configurações | sim | não | não | não | não |
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+- Cada matéria tem etapa editorial (rascunho, em revisão, aprovada, devolvida). Toda mudança de etapa e toda publicação ficam em **Histórico de aprovações**.
+- **Conteúdo sensível** (polícia, acusações, investigações, informação não confirmada) só é publicado por editor-chefe ou administrador. Matérias com origem **Automação (IA)** seguem a mesma regra.
+- Versões: o Payload guarda até 50 versões por matéria, com comparação e restauração.
+- Agendamento: escolha a data em "Agendar publicação" no painel. Na Vercel, a rota `/api/payload-jobs/run` é chamada pelo cron (`vercel.json`); no plano Hobby o cron roda uma vez por dia, no Pro pode rodar a cada minuto.
+- Pré-visualização de rascunhos: botão "Pré-visualizar" no painel (só para quem está logado).
 
-#### Docker (Optional)
+## Capa e editorias
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+- A capa se monta sozinha: a matéria marcada como **Manchete** vira a principal, as marcadas como **Destaque** ficam ao lado. Para fixar manualmente, use **Capa (home)** no painel.
+- Editorias com "Bloco próprio na home" ganham um bloco na capa.
+- Matérias sem foto recebem uma **capa ilustrada automática** na cor da editoria.
 
-To do so, follow these steps:
+## Publicidade
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
+Coleção **Anúncios**: banner direto (imagem + link, com contagem de cliques em `/anuncio/:id`) ou bloco do Google AdSense. Posições: topo, home entre blocos, lateral, dentro da matéria, rodapé. O ID do AdSense (`ca-pub-...`) fica em **Configurações do portal**. Sem anúncio ativo, o espaço mostra "Anuncie no Café Quente".
 
-## How it works
+## SEO
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+Metadados por matéria, Open Graph e cartão do X, dados estruturados `NewsArticle`, `sitemap.xml`, `robots.txt`, RSS em `/feed.xml`, URLs `/editoria/titulo-da-materia` e imagem de compartilhamento gerada em `/og` para matérias sem foto.
 
-### Collections
+## Deploy (Vercel + Supabase)
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
+1. Supabase: crie o projeto, pegue a connection string do **Transaction pooler** e rode `create extension if not exists unaccent;`.
+2. Vercel: importe o repositório e defina `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, `CRON_SECRET`.
+3. Imagens: crie um **Blob store** na Vercel (variável `BLOB_READ_WRITE_TOKEN`) ou use o Supabase Storage pela API S3 (`S3_*`).
+4. Em produção o schema não é alterado automaticamente. Gere migrações com `pnpm payload migrate:create` e aplique com `pnpm payload migrate`.
 
-- #### Users (Authentication)
+## Automação (Fase 4)
 
-  Users are auth-enabled collections that have access to the admin panel.
+`services/collector/collector.py` lê as fontes ativas do painel (RSS), descarta duplicatas por URL e hash do título e grava na fila **Notícias recebidas** como "novo". Nada é publicado pela automação.
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+Para ativar:
+1. No painel, crie um usuário "Automação" com perfil Editor-chefe e gere a **chave de API** dele.
+2. No GitHub, em Settings > Secrets, crie `CMS_URL` e `CMS_API_KEY`; em Variables, crie `COLETA_ATIVA=true`.
+3. Ative as fontes desejadas em **Fontes monitoradas**, conferindo os termos de uso de cada uma.
 
-- #### Media
+A análise por IA (editoria, município, pessoas e instituições, relevância, resumo, títulos sugeridos e pontos a confirmar) já tem os campos prontos na fila e será ligada quando o provedor (Claude, OpenAI ou Gemini) e a chave forem definidos.
 
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
+## Distribuição (Fase 5)
 
-### Docker
+A coleção **Distribuição social** guarda os textos por plataforma, com situação e agendamento. As integrações oficiais serão ligadas com as credenciais do cliente:
+- **Telegram**: Bot API (gratuita).
+- **Facebook e Instagram**: Graph API da Meta, com conta profissional e app aprovado.
+- **WhatsApp**: Cloud API, só para listas de contatos com consentimento e modelos aprovados, cobrada por mensagem. Não publica em grupos nem em Canais.
 
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
+## Licenças
 
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+Payload, Next.js, React, Tailwind CSS, lucide-react e os plugins usados têm licença MIT. Fontes do Google Fonts (Fraunces, Source Serif 4, Archivo) têm licença OFL. As referências citadas no planejamento (Astro Cactus, OpenNewsGrid, RSSbrew, Signal, Cruxwire) serviram de inspiração; nenhum código foi copiado delas.

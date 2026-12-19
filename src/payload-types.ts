@@ -67,35 +67,71 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    posts: Post;
+    categories: Category;
+    authors: Author;
+    tags: Tag;
+    municipalities: Municipality;
     media: Media;
+    approvals: Approval;
+    'collected-items': CollectedItem;
+    sources: Source;
+    'automation-logs': AutomationLog;
+    'social-posts': SocialPost;
+    ads: Ad;
+    users: User;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    authors: AuthorsSelect<false> | AuthorsSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
+    municipalities: MunicipalitiesSelect<false> | MunicipalitiesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    approvals: ApprovalsSelect<false> | ApprovalsSelect<true>;
+    'collected-items': CollectedItemsSelect<false> | CollectedItemsSelect<true>;
+    sources: SourcesSelect<false> | SourcesSelect<true>;
+    'automation-logs': AutomationLogsSelect<false> | AutomationLogsSelect<true>;
+    'social-posts': SocialPostsSelect<false> | SocialPostsSelect<true>;
+    ads: AdsSelect<false> | AdsSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    home: Home;
+    settings: Setting;
+  };
+  globalsSelect: {
+    home: HomeSelect<false> | HomeSelect<true>;
+    settings: SettingsSelect<false> | SettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      schedulePublish: TaskSchedulePublish;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -119,12 +155,285 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  /**
+   * Palavra curta acima do título. Ex.: EXCLUSIVO, ELEIÇÕES 2026.
+   */
+  kicker?: string | null;
+  title: string;
+  subtitle?: string | null;
+  heroImage?: (number | null) | Media;
+  /**
+   * Para podcast e vídeos. Cole o link do YouTube.
+   */
+  videoUrl?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  excerpt?: string | null;
+  placement?: ('normal' | 'destaque' | 'manchete') | null;
+  breaking?: boolean | null;
+  exclusive?: boolean | null;
+  /**
+   * Polícia, acusações, investigações, processos, menores ou informação não confirmada. Só editor-chefe ou administrador publica.
+   */
+  sensitive?: boolean | null;
+  /**
+   * Fica registrada no histórico de aprovações.
+   */
+  reviewNote?: string | null;
+  origin?: ('manual' | 'ia') | null;
+  sourceUrl?: string | null;
+  collectedItem?: (number | null) | CollectedItem;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  /**
+   * Gerado a partir do título. Só letras minúsculas, números e hífen.
+   */
+  slug?: string | null;
+  editorialStatus?: ('rascunho' | 'revisao' | 'aprovada' | 'devolvida') | null;
+  category: number | Category;
+  authors?: (number | Author)[] | null;
+  municipality?: (number | null) | Municipality;
+  tags?: (number | Tag)[] | null;
+  publishedAt?: string | null;
+  views?: number | null;
+  createdBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  credit?: string | null;
+  caption?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * Fila de itens que a automação encontrou. Nada aqui é publicado sem revisão.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collected-items".
+ */
+export interface CollectedItem {
+  id: number;
+  status?: ('novo' | 'analisado' | 'pauta' | 'descartado' | 'duplicado') | null;
+  relevance?: number | null;
+  sensitive?: boolean | null;
+  originalTitle: string;
+  url: string;
+  source?: (number | null) | Source;
+  publishedAtSource?: string | null;
+  contentHash?: string | null;
+  duplicateOf?: (number | null) | CollectedItem;
+  topic?: string | null;
+  suggestedCategory?: (number | null) | Category;
+  municipality?: (number | null) | Municipality;
+  entities?:
+    | {
+        name?: string | null;
+        kind?: ('pessoa' | 'instituicao' | 'local') | null;
+        id?: string | null;
+      }[]
+    | null;
+  summary?: string | null;
+  suggestedTitles?:
+    | {
+        title?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  toConfirm?:
+    | {
+        item?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  draftText?: string | null;
+  aiModel?: string | null;
+  post?: (number | null) | Post;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sources".
+ */
+export interface Source {
+  id: number;
+  name: string;
+  kind?: ('rss' | 'api' | 'site') | null;
+  url: string;
+  defaultCategory?: (number | null) | Category;
+  intervalMinutes?: number | null;
+  trust?: ('oficial' | 'alta' | 'media') | null;
+  /**
+   * Registre se a fonte autoriza reprodução e como deve ser citada.
+   */
+  usageNotes?: string | null;
+  active?: boolean | null;
+  lastRunAt?: string | null;
+  lastStatus?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * Gerado a partir do título. Só letras minúsculas, números e hífen.
+   */
+  slug?: string | null;
+  kind?: ('editoria' | 'secao') | null;
+  layout?: ('grade' | 'notas' | 'colunas' | 'podcast') | null;
+  description?: string | null;
+  color?: ('ambar' | 'vermelho' | 'azul' | 'verde' | 'rosa' | 'marrom') | null;
+  order?: number | null;
+  showInMenu?: boolean | null;
+  showOnHome?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "municipalities".
+ */
+export interface Municipality {
+  id: number;
+  name: string;
+  /**
+   * Gerado a partir do título. Só letras minúsculas, números e hífen.
+   */
+  slug?: string | null;
+  ibge?: string | null;
+  region?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors".
+ */
+export interface Author {
+  id: number;
+  name: string;
+  /**
+   * Gerado a partir do título. Só letras minúsculas, números e hífen.
+   */
+  slug?: string | null;
+  jobTitle?: string | null;
+  bio?: string | null;
+  photo?: (number | null) | Media;
+  isColumnist?: boolean | null;
+  social?: {
+    instagram?: string | null;
+    x?: string | null;
+    email?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  name: string;
+  /**
+   * Gerado a partir do título. Só letras minúsculas, números e hífen.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
+  name: string;
+  role: 'admin' | 'editor' | 'jornalista' | 'social' | 'colaborador';
+  active?: boolean | null;
+  /**
+   * Assinatura usada nas matérias deste usuário.
+   */
+  author?: (number | null) | Author;
   updatedAt: string;
   createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -145,29 +454,82 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "approvals".
  */
-export interface Media {
-  id: string;
-  alt: string;
+export interface Approval {
+  id: number;
+  post?: (number | null) | Post;
+  step?: ('rascunho' | 'revisao' | 'aprovada' | 'devolvida' | 'publicada') | null;
+  by?: (number | null) | User;
+  note?: string | null;
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "automation-logs".
+ */
+export interface AutomationLog {
+  id: number;
+  service?: ('coleta' | 'ia' | 'distribuicao') | null;
+  level?: ('info' | 'aviso' | 'erro') | null;
+  message: string;
+  data?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  durationMs?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-posts".
+ */
+export interface SocialPost {
+  id: number;
+  platform: 'whatsapp' | 'telegram' | 'facebook' | 'instagram';
+  post: number | Post;
+  text: string;
+  status?: ('rascunho' | 'aprovado' | 'enviado' | 'erro') | null;
+  scheduledFor?: string | null;
+  sentAt?: string | null;
+  externalId?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ads".
+ */
+export interface Ad {
+  id: number;
+  name: string;
+  position: 'topo' | 'home-meio' | 'lateral' | 'materia' | 'rodape';
+  kind?: ('banner' | 'adsense') | null;
+  image?: (number | null) | Media;
+  link?: string | null;
+  adsenseSlot?: string | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  active?: boolean | null;
+  weight?: number | null;
+  clicks?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -181,23 +543,159 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: number;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'schedulePublish';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'schedulePublish') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: string | User;
+        relationTo: 'posts';
+        value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'authors';
+        value: number | Author;
+      } | null)
+    | ({
+        relationTo: 'tags';
+        value: number | Tag;
+      } | null)
+    | ({
+        relationTo: 'municipalities';
+        value: number | Municipality;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'approvals';
+        value: number | Approval;
+      } | null)
+    | ({
+        relationTo: 'collected-items';
+        value: number | CollectedItem;
+      } | null)
+    | ({
+        relationTo: 'sources';
+        value: number | Source;
+      } | null)
+    | ({
+        relationTo: 'automation-logs';
+        value: number | AutomationLog;
+      } | null)
+    | ({
+        relationTo: 'social-posts';
+        value: number | SocialPost;
+      } | null)
+    | ({
+        relationTo: 'ads';
+        value: number | Ad;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,10 +705,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -230,7 +728,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -238,11 +736,299 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  kicker?: T;
+  title?: T;
+  subtitle?: T;
+  heroImage?: T;
+  videoUrl?: T;
+  content?: T;
+  excerpt?: T;
+  placement?: T;
+  breaking?: T;
+  exclusive?: T;
+  sensitive?: T;
+  reviewNote?: T;
+  origin?: T;
+  sourceUrl?: T;
+  collectedItem?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  slug?: T;
+  editorialStatus?: T;
+  category?: T;
+  authors?: T;
+  municipality?: T;
+  tags?: T;
+  publishedAt?: T;
+  views?: T;
+  createdBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  kind?: T;
+  layout?: T;
+  description?: T;
+  color?: T;
+  order?: T;
+  showInMenu?: T;
+  showOnHome?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors_select".
+ */
+export interface AuthorsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  jobTitle?: T;
+  bio?: T;
+  photo?: T;
+  isColumnist?: T;
+  social?:
+    | T
+    | {
+        instagram?: T;
+        x?: T;
+        email?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags_select".
+ */
+export interface TagsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "municipalities_select".
+ */
+export interface MunicipalitiesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  ibge?: T;
+  region?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  credit?: T;
+  caption?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        og?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "approvals_select".
+ */
+export interface ApprovalsSelect<T extends boolean = true> {
+  post?: T;
+  step?: T;
+  by?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collected-items_select".
+ */
+export interface CollectedItemsSelect<T extends boolean = true> {
+  status?: T;
+  relevance?: T;
+  sensitive?: T;
+  originalTitle?: T;
+  url?: T;
+  source?: T;
+  publishedAtSource?: T;
+  contentHash?: T;
+  duplicateOf?: T;
+  topic?: T;
+  suggestedCategory?: T;
+  municipality?: T;
+  entities?:
+    | T
+    | {
+        name?: T;
+        kind?: T;
+        id?: T;
+      };
+  summary?: T;
+  suggestedTitles?:
+    | T
+    | {
+        title?: T;
+        id?: T;
+      };
+  toConfirm?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  draftText?: T;
+  aiModel?: T;
+  post?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sources_select".
+ */
+export interface SourcesSelect<T extends boolean = true> {
+  name?: T;
+  kind?: T;
+  url?: T;
+  defaultCategory?: T;
+  intervalMinutes?: T;
+  trust?: T;
+  usageNotes?: T;
+  active?: T;
+  lastRunAt?: T;
+  lastStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "automation-logs_select".
+ */
+export interface AutomationLogsSelect<T extends boolean = true> {
+  service?: T;
+  level?: T;
+  message?: T;
+  data?: T;
+  durationMs?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-posts_select".
+ */
+export interface SocialPostsSelect<T extends boolean = true> {
+  platform?: T;
+  post?: T;
+  text?: T;
+  status?: T;
+  scheduledFor?: T;
+  sentAt?: T;
+  externalId?: T;
+  error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ads_select".
+ */
+export interface AdsSelect<T extends boolean = true> {
+  name?: T;
+  position?: T;
+  kind?: T;
+  image?: T;
+  link?: T;
+  adsenseSlot?: T;
+  startsAt?: T;
+  endsAt?: T;
+  active?: T;
+  weight?: T;
+  clicks?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  active?: T;
+  author?: T;
   updatedAt?: T;
   createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
   email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
@@ -261,29 +1047,42 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -318,6 +1117,84 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Deixe em branco para a capa se montar sozinha pelas matérias marcadas como Manchete e Destaque.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  lead?: (number | null) | Post;
+  highlights?: (number | Post)[] | null;
+  tickerText?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: number;
+  siteName?: string | null;
+  tagline?: string | null;
+  description?: string | null;
+  allowJournalistPublish?: boolean | null;
+  demoMode?: boolean | null;
+  social?: {
+    instagram?: string | null;
+    facebook?: string | null;
+    youtube?: string | null;
+    tiktok?: string | null;
+    whatsapp?: string | null;
+  };
+  adsense?: {
+    client?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  lead?: T;
+  highlights?: T;
+  tickerText?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings_select".
+ */
+export interface SettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  tagline?: T;
+  description?: T;
+  allowJournalistPublish?: T;
+  demoMode?: T;
+  social?:
+    | T
+    | {
+        instagram?: T;
+        facebook?: T;
+        youtube?: T;
+        tiktok?: T;
+        whatsapp?: T;
+      };
+  adsense?:
+    | T
+    | {
+        client?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
@@ -326,6 +1203,26 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?: {
+      relationTo: 'posts';
+      value: number | Post;
+    } | null;
+    global?: string | null;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
