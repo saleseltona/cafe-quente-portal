@@ -86,7 +86,7 @@ export default async function HomePage() {
         {notes && notes.docs.length > 0 && (
           <section className="py-12" aria-label="Cafezinho">
             <SectionHeading title="Cafezinho" href="/cafezinho" accent={colorFor(cafezinho?.color).bg}>
-              <span className="hidden font-serif text-base font-normal normal-case italic tracking-normal text-[var(--ink-soft)] sm:inline">notas rápidas dos bastidores</span>
+              <span className="hidden font-serif text-base font-normal normal-case italic tracking-normal text-[var(--ink-soft)] sm:inline">notas rápidas dos bastidores, no estilo do X</span>
             </SectionHeading>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {notes.docs.map((p) => (
@@ -202,7 +202,7 @@ export default async function HomePage() {
               <StackCard post={posts[0]} headingSize="md" />
               <div className="mt-2 divide-y-2 divide-[var(--rule)]">
                 {posts.slice(1, 4).map((p) => (
-                  <RowCard key={p.id} post={p} showThumb={false} showBadge={false} />
+                  <RowCard key={p.id} post={p} showBadge={false} />
                 ))}
               </div>
             </section>

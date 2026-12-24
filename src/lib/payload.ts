@@ -107,3 +107,17 @@ export const searchPosts = async (q: string, page = 1, perPage = 12) => {
   const byId = new Map(res.docs.map((d) => [d.id, d]))
   return { docs: ids.map((id) => byId.get(id)).filter(Boolean) as Post[], total }
 }
+
+/** Perfil exibido nas notas do Cafezinho (nome, @ do X e foto). */
+export const getCafezinhoProfile = cache(async () => {
+  const s = await getSettings()
+  const c = s.cafezinho ?? {}
+  let avatar: string | null = null
+  if (c.avatar) {
+    const id = typeof c.avatar === 'object' ? c.avatar.id : c.avatar
+    const media = await (await getClient()).findByID({ collection: 'media', id, depth: 0 }).catch(() => null)
+    avatar = media?.sizes?.thumb?.url || media?.url || null
+  }
+  const handle = (c.handle || 'depcafeteira').replace(/^@/, '')
+  return { name: c.name || 'Rogério Cafeteira', handle, avatar, profileUrl: `https://x.com/${handle}`, demo: Boolean(s.demoMode) }
+})

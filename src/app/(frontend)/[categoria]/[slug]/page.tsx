@@ -11,6 +11,7 @@ import { asAuthors, asCategory, asMedia, asMunicipality, asTags, postHref } from
 import { formatDate, readingMinutes } from '@/lib/format'
 import { absoluteUrl } from '@/lib/site'
 import { CategoryBadge } from '@/components/CategoryBadge'
+import { postImage } from '@/lib/images'
 import { Cover } from '@/components/Cover'
 import { ShareButtons } from '@/components/ShareButtons'
 import { ViewTracker } from '@/components/ViewTracker'
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       modifiedTime: post.updatedAt,
       section: asCategory(post.category)?.name,
       authors: asAuthors(post.authors).map((a) => a.name),
-      images: [{ url: media?.sizes?.og?.url || media?.url || `/og?title=${encodeURIComponent(post.title)}`, width: 1200, height: 630 }],
+      images: [{ url: media?.sizes?.og?.url || media?.url || postImage(post, 'hero')?.src || `/og?title=${encodeURIComponent(post.title)}`, width: 1200, height: 630 }],
     },
     twitter: { card: 'summary_large_image', title, description },
   }
@@ -85,7 +86,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
     dateModified: post.updatedAt,
     mainEntityOfPage: url,
     articleSection: category?.name,
-    image: media?.url ? [absoluteUrl(media.url)] : undefined,
+    image: media?.url ? [absoluteUrl(media.url)] : post.imageUrl ? [postImage(post, 'hero')!.src] : undefined,
     author: authors.map((a) => ({ '@type': 'Person', name: a.name, url: absoluteUrl(`/autor/${a.slug}`) })),
     publisher: { '@type': 'NewsMediaOrganization', name: settings.siteName ?? 'Café Quente', logo: { '@type': 'ImageObject', url: absoluteUrl('/logo.webp') } },
   }
@@ -144,11 +145,15 @@ export default async function ArticlePage({ params }: { params: Params }) {
             )}
           </div>
         )}
-        {(media?.caption || media?.credit || !media) && (
+        {!youtubeId && (media ? (media.caption || media.credit) && (
           <figcaption className="mt-2 text-[0.78rem] text-[var(--ink-soft)]">
-            {media?.caption ?? (media ? '' : 'Ilustração automática da editoria.')} {media?.credit && <span className="font-semibold">Foto: {media.credit}</span>}
+            {media.caption} {media.credit && <span className="font-semibold">Foto: {media.credit}</span>}
           </figcaption>
-        )}
+        ) : (
+          <figcaption className="mt-2 text-[0.78rem] text-[var(--ink-soft)]">
+            {post.imageUrl ? <>Imagem ilustrativa.{post.imageCredit && <span className="font-semibold"> Foto: {post.imageCredit}</span>}</> : 'Ilustração automática da editoria.'}
+          </figcaption>
+        ))}
       </figure>
 
       <div className="mx-auto mt-10 grid max-w-[1100px] gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">

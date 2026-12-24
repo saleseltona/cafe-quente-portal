@@ -111,6 +111,19 @@ export const Posts: CollectionConfig = {
             { name: 'subtitle', type: 'textarea', label: 'Linha fina', maxLength: 280 },
             { name: 'heroImage', type: 'upload', relationTo: 'media', label: 'Imagem de capa' },
             {
+              type: 'row',
+              fields: [
+                {
+                  name: 'imageUrl',
+                  type: 'text',
+                  label: 'Ou imagem por link',
+                  admin: { width: '65%', description: 'Usada quando não há imagem enviada. Link https de banco de imagens com licença livre (ex.: Unsplash).' },
+                  validate: (v: string | null | undefined) => !v || /^https:\/\/\S+$/.test(v) || 'Use um link https.',
+                },
+                { name: 'imageCredit', type: 'text', label: 'Crédito da imagem por link', admin: { width: '35%' } },
+              ],
+            },
+            {
               name: 'videoUrl',
               type: 'text',
               label: 'Vídeo do YouTube (opcional)',

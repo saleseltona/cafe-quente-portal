@@ -167,6 +167,11 @@ export interface Post {
   subtitle?: string | null;
   heroImage?: (number | null) | Media;
   /**
+   * Usada quando não há imagem enviada. Link https de banco de imagens com licença livre (ex.: Unsplash).
+   */
+  imageUrl?: string | null;
+  imageCredit?: string | null;
+  /**
    * Para podcast e vídeos. Cole o link do YouTube.
    */
   videoUrl?: string | null;
@@ -743,6 +748,8 @@ export interface PostsSelect<T extends boolean = true> {
   title?: T;
   subtitle?: T;
   heroImage?: T;
+  imageUrl?: T;
+  imageCredit?: T;
   videoUrl?: T;
   content?: T;
   excerpt?: T;
@@ -1146,7 +1153,16 @@ export interface Setting {
     facebook?: string | null;
     youtube?: string | null;
     tiktok?: string | null;
+    x?: string | null;
     whatsapp?: string | null;
+  };
+  /**
+   * Nome, perfil e foto que aparecem nas notas do Cafezinho.
+   */
+  cafezinho?: {
+    name?: string | null;
+    handle?: string | null;
+    avatar?: (number | null) | Media;
   };
   adsense?: {
     client?: string | null;
@@ -1183,7 +1199,15 @@ export interface SettingsSelect<T extends boolean = true> {
         facebook?: T;
         youtube?: T;
         tiktok?: T;
+        x?: T;
         whatsapp?: T;
+      };
+  cafezinho?:
+    | T
+    | {
+        name?: T;
+        handle?: T;
+        avatar?: T;
       };
   adsense?:
     | T

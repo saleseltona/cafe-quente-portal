@@ -23,7 +23,19 @@ export const Settings: GlobalConfig = {
         { name: 'facebook', type: 'text', defaultValue: 'https://www.facebook.com/' },
         { name: 'youtube', type: 'text', defaultValue: 'https://www.youtube.com/' },
         { name: 'tiktok', type: 'text', defaultValue: 'https://www.tiktok.com/' },
+        { name: 'x', type: 'text', label: 'X (Twitter)', defaultValue: 'https://x.com/depcafeteira' },
         { name: 'whatsapp', type: 'text', label: 'WhatsApp da redação (só números, com DDD)', defaultValue: '5598900000000' },
+      ],
+    },
+    {
+      name: 'cafezinho',
+      type: 'group',
+      label: 'Cafezinho (notas no estilo do X)',
+      admin: { description: 'Nome, perfil e foto que aparecem nas notas do Cafezinho.' },
+      fields: [
+        { name: 'name', type: 'text', label: 'Nome exibido', defaultValue: 'Rogério Cafeteira' },
+        { name: 'handle', type: 'text', label: 'Perfil no X (sem @)', defaultValue: 'depcafeteira', validate: (v: string | null | undefined) => !v || /^[A-Za-z0-9_]{1,15}$/.test(v) || 'Só letras, números e _ (até 15).' },
+        { name: 'avatar', type: 'upload', relationTo: 'media', label: 'Foto do perfil (sem foto, usa o logo)' },
       ],
     },
     {

@@ -27,5 +27,5 @@ export function ThemeToggle() {
   )
 }
 
-/** Script inline que aplica o tema antes da pintura, evitando o "piscar" de cor. */
-export const themeScript = `(function(){try{var t=localStorage.getItem('cq-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})()`
+/** Script inline que aplica o tema antes da pintura. O padrão é o modo claro; o escuro só vale se o leitor escolher. */
+export const themeScript = `(function(){try{var t=localStorage.getItem('cq-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}})()`

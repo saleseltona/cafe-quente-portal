@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import type { Post } from '@/payload-types'
 import { asCategory, postHref } from '@/lib/relations'
-import { formatTime, timeAgo } from '@/lib/format'
+import { formatTime, lexicalToText, timeAgo } from '@/lib/format'
 import { CategoryBadge } from './CategoryBadge'
 import { Cover } from './Cover'
 import { Byline } from './Byline'
+import { SocialIcon } from './SocialIcons'
+import { getCafezinhoProfile } from '@/lib/payload'
 
 function Flags({ post }: { post: Post }) {
   if (!post.breaking && !post.exclusive && !post.kicker) return null
@@ -110,20 +112,38 @@ export function TimelineItem({ post }: { post: Post }) {
   )
 }
 
-/** Nota curta do Cafezinho. */
-export function NoteCard({ post }: { post: Post }) {
+/** Nota do Cafezinho no formato de post do X. */
+export async function NoteCard({ post }: { post: Post }) {
+  const profile = await getCafezinhoProfile()
+  const full = lexicalToText(post.content).replace(/\s+/g, ' ').trim() || post.excerpt || post.subtitle || ''
+  const text = full.length > 280 ? `${full.slice(0, 277).replace(/\s+\S*$/, '')}…` : full
   return (
-    <article className="pop pop-hover flex h-full flex-col p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="kicker text-[var(--color-ambar)]">☕ Cafezinho</span>
-        <time className="kicker text-[var(--ink-soft)]">{timeAgo(post.publishedAt)}</time>
-      </div>
-      <Link href={postHref(post)} className="flex-1">
-        <h3 className="headline text-[1.15rem]">
-          <span className="link-title">{post.title}</span>
-        </h3>
-        {post.excerpt && <p className="mt-2 line-clamp-3 font-serif text-[0.95rem] leading-snug text-[var(--ink-soft)]">{post.excerpt}</p>}
+    <article className="flex h-full flex-col rounded-[16px] border-2 border-[var(--ink)] bg-[var(--paper)] p-4 shadow-[3px_3px_0_0_var(--ink)] transition hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--ink)]">
+      <header className="flex items-start gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={profile.avatar || '/logo.webp'} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full border border-[var(--rule)] object-cover" />
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate text-[0.95rem] font-extrabold">{profile.name}</p>
+          <p className="truncate text-[0.85rem] text-[var(--ink-soft)]">
+            @{profile.handle} · <time dateTime={post.publishedAt ?? undefined}>{timeAgo(post.publishedAt)}</time>
+          </p>
+        </div>
+        <a href={profile.profileUrl} target="_blank" rel="noopener noreferrer" aria-label={`Perfil @${profile.handle} no X`} className="shrink-0 text-[var(--ink)] opacity-80 hover:opacity-100">
+          <SocialIcon name="x" size={17} />
+        </a>
+      </header>
+      <Link href={postHref(post)} className="mt-3 block flex-1 text-[1.02rem] leading-[1.45]">
+        <p className="font-semibold">{post.title}</p>
+        {text && <p className="mt-1.5 line-clamp-5 text-[var(--ink-soft)]">{text}</p>}
       </Link>
+      <footer className="mt-4 flex items-center justify-between border-t border-[var(--rule)] pt-3 text-[0.78rem] font-semibold text-[var(--ink-soft)]">
+        <Link href={postHref(post)} className="hover:text-[var(--ink)] hover:underline">Ler nota completa</Link>
+        {profile.demo ? (
+          <span className="rounded-full bg-[var(--paper-2)] px-2 py-0.5 text-[0.68rem] uppercase tracking-[0.06em]">Texto de exemplo</span>
+        ) : (
+          <a href={profile.profileUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--ink)] hover:underline">Seguir no X</a>
+        )}
+      </footer>
     </article>
   )
 }

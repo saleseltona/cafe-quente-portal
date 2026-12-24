@@ -8,6 +8,7 @@ import { getPayload } from 'payload'
 import config from '../payload.config'
 import { authors, categories, collectedItems, municipalities, posts, sources } from './data'
 import { toLexical } from './lexical'
+import { demoImageFor } from './images'
 
 const ctx = { disableRevalidate: true }
 
@@ -19,6 +20,19 @@ const run = async () => {
     const { totalDocs } = await payload.count({ collection: 'posts', overrideAccess: true })
     if (totalDocs > 0) {
       log(`banco já tem ${totalDocs} notícias, demonstração mantida`)
+      const settings = await payload.findGlobal({ slug: 'settings', depth: 0 })
+      if (settings.demoMode) {
+        const res = await payload.find({ collection: 'posts', where: { and: [{ heroImage: { exists: false } }, { imageUrl: { exists: false } }] }, limit: 500, depth: 1, overrideAccess: true })
+        let n = 0
+        for (const doc of res.docs) {
+          const cat = typeof doc.category === 'object' ? doc.category?.slug : undefined
+          const img = demoImageFor(doc.title, cat ?? undefined)
+          if (!img) continue
+          await payload.update({ collection: 'posts', id: doc.id, data: img, overrideAccess: true, context: ctx })
+          n++
+        }
+        if (n) log(`${n} notícias de demonstração receberam foto`)
+      }
       process.exit(0)
     }
   }
@@ -61,6 +75,7 @@ const run = async () => {
         excerpt: p.subtitle ?? p.body[0].slice(0, 240),
         content: toLexical(p.body) as never,
         category: catIds[p.cat],
+        ...demoImageFor(p.title, p.cat),
         authors: [authorIds[p.author ?? 0]],
         municipality: p.city ? cityIds[p.city] : undefined,
         tags,

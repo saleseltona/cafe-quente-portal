@@ -28,10 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#faf5e9' },
-    { media: '(prefers-color-scheme: dark)', color: '#1c110a' },
-  ],
+  themeColor: '#faf5e9',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
